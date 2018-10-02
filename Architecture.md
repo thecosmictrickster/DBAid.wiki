@@ -22,7 +22,7 @@ In this configuration, you run the DBAid collector application from a single mac
 [[/images/collector-centralised.png|Centralised Collector Diagram]]
 
 ## Config Genie
-The Config Genie plug-in queries localhost wmi information and loads the data into the DBAid management database `[dbo].[service]` table. It also outputs a markdown config file into the directory Config Genie is called from. The executable takes command line arguments. e.g. `dbaid.configg.exe -server "localhost" -db "_dbaid"`. For more information about arguments, execute: `dbaid.configg.exe /?`
+The DBAid Config Genie application queries localhost wmi information and loads the data into the DBAid management database `[dbo].[service]` table. It also outputs a markdown config file into the directory Config Genie is called from. The executable takes command line arguments. e.g. `dbaid.configg.exe -server "localhost" -db "_dbaid"`. For more information about arguments, execute: `dbaid.configg.exe /?`
 
 ## Check_MK
 This is a plugin designed to work with Mathias Kettner's [Check_MK](https://mathias-kettner.com/)
