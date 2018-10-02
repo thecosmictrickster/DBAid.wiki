@@ -2,6 +2,8 @@
 
 # Prerequisites
 The DBAid collector and Config Genie applications require a minimum of .NET 2.0. 
+The DBAid database has been tested with SQL Server 2008 SP2+, 2008 R2, 2012, 2014, 2016.
+Ability to deploy and generate Public/Private keys using "generate_rsa_key()" Project "server.dbaid.keygen"
 
 # Deploy DBAid Database
 After downloading the latest release, open the `dbaid_release_Create.sql` file in SSMS and connect to the target server. Set the query window to SQLCMD mode.
