@@ -6,10 +6,10 @@
 The DBAid database is created from the `_dbaid_database_Create.sql` T-SQL script. It has a default name of _dbaid but can be changed as required. The database contains all the management procedures, monitoring logic and configuration. If you are running the `_dbaid_database_Create.sql` script from SQL Server Management Studio, SQLCMD mode must be enabled.
 
 ## Collector
-The DBAid collector gathers information to be sent to a central server. The executable connects to the DBAid management database [as specified in the related .config file] to generate/retrieve data, compresses and encrypts the data returned, then [optionally as of 6.1] emails the files to a designated address.
+The DBAid collector gathers information to be sent to a central server. The executable connects to the DBAid management database for one or more SQL Server instances [as specified in the related .config file] to generate/retrieve data, compress and encrypt the data returned, then [optionally as of 6.1] email the files to a designated address.
 
 ### Deployment Options
-The DBAid collector is deployed to client environments in one of two ways (or both, depending on environment/networking):
+The DBAid collector is deployed to client environments in one of two ways (or a combination of both, depending on environment/networking):
 
 #### Distributed
 In this configuration, each SQL Server runs a copy of the DBAid collector application. Each instance of the collector will need to be able to connect to a [secure] mail relay server (assuming option to email is enabled). The configuration file for DBAid collector will have the connection strings for one or more SQL Server instances running on the local machine.
