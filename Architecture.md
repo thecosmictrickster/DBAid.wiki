@@ -55,8 +55,7 @@ Charts are available for each counter:
 
 [[/images/checkmk-perfcounters-02.png|Check_MK Performance Counter Chart]]
 
-
 ## Deprecated Components
-The `deprecated` schema in the DBAid database contains objects for an older monitoring system, some components of which are used by the DBAid collector.
+The `deprecated` schema in the DBAid database contains objects for an older monitoring system, some components of which are used by the DBAid collector. Thresholds & exclusions are managed via the `deprecated.tbparameters` table.
 
 [Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
