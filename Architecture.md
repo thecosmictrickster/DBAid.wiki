@@ -3,7 +3,7 @@
 # Components
 
 ## Database
-The DBAid database is created from the `_dbaid_database_Create.sql` T-SQL script. It has a default name of _dbaid but can be changed as required. The database contains all the management procedures, monitoring logic and configuration. If you are running this script from SQL Server Management Studio, SQLCMD mode must be enabled.
+The DBAid database is created from the `_dbaid_database_Create.sql` T-SQL script. It has a default name of _dbaid but can be changed as required. The database contains all the management procedures, monitoring logic and configuration. If you are running the `_dbaid_database_Create.sql` script from SQL Server Management Studio, SQLCMD mode must be enabled.
 
 ## Collector
 The DBAid collector gathers information to be sent to a central server. The executable connects to the DBAid management database [as specified in the related .config file] to generate/retrieve data, compresses and encrypts the data returned, then [optionally as of 6.1] emails the files to a designated address.
