@@ -4,7 +4,7 @@ Welcome to the DBAid wiki!
 
 ## [Development Guidelines](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines)
 * [Windows Development Tools](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#windows-development-tools)
-* [General Tips](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelinesx#general-tips)
+* [General Tips](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#general-tips)
 * [Database Conventions](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#database-conventions)
 
 ## [Architecture](https://github.com/thecosmictrickster/DBAid/wiki/Architecture)
