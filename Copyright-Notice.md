@@ -1,3 +1,5 @@
+[Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
+
                    GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
