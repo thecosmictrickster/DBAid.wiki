@@ -6,11 +6,20 @@
 The DBAid database is created from the `_dbaid_database_Create.sql` T-SQL script. It has a default name of _dbaid but can be changed as required. The database contains all the management procedures, monitoring logic and configuration. If you are running this script from SQL Server Management Studio, SQLCMD mode must be enabled.
 
 ## Collector
-The DBAid Data Collector gathers information to be sent to a central server. The executable connects to the DBAid management database [as specified in the related .config file] to generate/retrieve data, compresses and encrypts the data returned, then [optionally as of 6.1] emails the files to a designated address.
+The DBAid collector gathers information to be sent to a central server. The executable connects to the DBAid management database [as specified in the related .config file] to generate/retrieve data, compresses and encrypts the data returned, then [optionally as of 6.1] emails the files to a designated address.
 
 ### Deployment Options
+The DBAid collector is deployed to client environments in one of two ways (or both, depending on environment/networking):
+
 #### Distributed
+In this configuration, each SQL Server runs a copy of the DBAid collector application. Each instance of the collector will need to be able to connect to a [secure] mail relay server (assuming option to email is enabled).
+
+[[/images/collector-distributed.png|Distributed Collector Diagram]]
+
 #### Centralised
+In this configuration, you run the DBAid collector application from a single machine that has access to all the SQL Server machines to be monitored (via whatever port SQL Server is listening on) and will need to be able to connect to a [secure] mail relay server (assuming option to email is enabled).
+
+[[/images/collector-centralised.png|Distributed Collector Diagram]]
 
 ## Config Genie
 The Config Genie plug-in queries localhost wmi information and loads the data into the DBAid management database `[dbo].[service]` table. It also outputs a markdown config file into the directory Config Genie is called from. The executable takes command line arguments. e.g. `dbaid.configg.exe -server "localhost" -db "_dbaid"`. For more information about arguments, execute: `dbaid.configg.exe /?`
