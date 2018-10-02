@@ -2,6 +2,11 @@ Welcome to the DBAid wiki!
 
 ## [Copyright Notice](https://github.com/thecosmictrickster/DBAid/wiki/Copyright-Notice)
 
+## [Development Guidelines](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines)
+* [Windows Development Tools](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#windows-development-tools)
+* [General Tips](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelinesx#general-tips)
+* [Database Conventions](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#database-conventions)
+
 ## [Architecture](https://github.com/thecosmictrickster/DBAid/wiki/Architecture)
 [Components:](https://github.com/thecosmictrickster/DBAid/wiki/Architecture#components)
 * [Database](https://github.com/thecosmictrickster/DBAid/wiki/Architecture#database)
@@ -20,7 +25,3 @@ Welcome to the DBAid wiki!
 * [Testing Check_MK](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#testing-check_mk)
 * [Altering Default Parameters](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#altering-default-parameters)
 
-## [Development Guidelines](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines)
-* [Windows Development Tools](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#windows-development-tools)
-* [General Tips](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelinesx#general-tips)
-* [Database Conventions](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#database-conventions)
