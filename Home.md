@@ -20,6 +20,6 @@ Welcome to the DBAid wiki!
 * [Development Guidelines](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#Development-Guidelines)
    * [Windows Development Tools](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#Windows-Development-Tools)
    * [General Tips](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#General-Tips)
-   * [Database Programming](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#Database-Programming)
+   * [Database Programming](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#database-programming)
 * [Testing Check_MK](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#Testing-Check_MK)
 * [Altering Default Parameters](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#Altering-Default-Parameters)
