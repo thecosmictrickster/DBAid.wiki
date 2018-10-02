@@ -12,12 +12,12 @@ The DBAid collector gathers information to be sent to a central server. The exec
 The DBAid collector is deployed to client environments in one of two ways (or both, depending on environment/networking):
 
 #### Distributed
-In this configuration, each SQL Server runs a copy of the DBAid collector application. Each instance of the collector will need to be able to connect to a [secure] mail relay server (assuming option to email is enabled).
+In this configuration, each SQL Server runs a copy of the DBAid collector application. Each instance of the collector will need to be able to connect to a [secure] mail relay server (assuming option to email is enabled). The configuration file for DBAid collector will have the connection strings for one or more SQL Server instances running on the local machine.
 
 [[/images/collector-distributed.png|Distributed Collector Diagram]]
 
 #### Centralised
-In this configuration, you run the DBAid collector application from a single machine that has access to all the SQL Server machines to be monitored (via whatever port SQL Server is listening on) and will need to be able to connect to a [secure] mail relay server (assuming option to email is enabled).
+In this configuration, you run the DBAid collector application from a single machine that has access to all the SQL Server machines to be monitored (via whatever port SQL Server is listening on) and will need to be able to connect to a [secure] mail relay server (assuming option to email is enabled). The configuration file for DBAid collector will have the connection strings for all the SQL Server instances running on remote machines.
 
 [[/images/collector-centralised.png|Distributed Collector Diagram]]
 
