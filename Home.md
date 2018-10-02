@@ -1,3 +1,3 @@
 Welcome to the DBAid wiki!
 
- * [Copyright Notice](#copyright-notice)
+* [Copyright Notice](https://github.com/thecosmictrickster/DBAid/wiki/CopyrightNotice)
