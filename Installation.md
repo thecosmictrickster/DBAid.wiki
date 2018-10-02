@@ -30,6 +30,31 @@ The version of DBAid being deployed. This variable should *not* be updated. It i
 `:setvar DatabaseName "_dbaid"`
 The name of the database created to hold the monitoring objects. This solution has not been thoroughly tested under a different database name.
 
+## Other Considerations
+* Ensure default paths have been set for database data & log file locations on the SQL Server to be monitored. If they are not set, this script will fail.
+* Model database settings are used, check to ensure they are suitable for creating this database.
+* Run DBCC CHECKDB on the newly created database.
+* Backup the new database.
+
+## New SQL Agent Jobs
+If the script has completed successfully there will be new jobs created and disabled:
+* SQL Maintenance jobs [(Ola hallengren solution)](https://ola.hallengren.com/), review documentation on site for configuration and parameters
+   * _dbaid_backup_system_full
+   * _dbaid_backup_user_full
+   * _dbaid_backup_user_tran
+   * _dbaid_index_optimise_system
+   * _dbaid_index_optimise_user
+   * _dbaid_integrity_check_system
+   * _dbaid_integrity_check_user
+   * _dbaid_maintenance_history (removes maintenance msdb and log history. This job should be enabled if any of the other _dbaid jobs are enabled.)
+* Config-Genie (as-built documentation) creates a markdown formatted file on local file system.
+   * _dbaid_config_genie
+* Capacity Logging captures drive free space and database file space used.
+   * _dbaid_log_capacity
+
+If using Nagios solution for monitoring, and maintenance or full backups have not been done on any other databases, it may pay to disable monitoring of them until configuration can be completed. This can either be done by placing the server in downtime in Nagios or by adjusting parameter values in the `_dbaid..config_database` table.
+
+
 # Deploy Config Genie
 
 # Deploy Collector
