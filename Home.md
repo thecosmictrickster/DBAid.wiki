@@ -17,5 +17,6 @@ Welcome to the DBAid wiki!
 * [Deploy Collector](https://github.com/thecosmictrickster/DBAid/wiki/Installation#Deploy-Collector)
 
 ## [Appendix](https://github.com/thecosmictrickster/DBAid/wiki/Appendix)
+* [Development Guidelines](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#Development-Guidelines)
 * [Testing Check_MK](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#Testing-Check_MK)
 * [Altering Default Parameters](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#Altering-Default-Parameters)
