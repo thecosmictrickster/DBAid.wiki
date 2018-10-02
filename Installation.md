@@ -54,8 +54,12 @@ If the script has completed successfully there will be new jobs created and disa
 
 If using Nagios solution for monitoring, and maintenance or full backups have not been done on any other databases, it may pay to disable monitoring of them until configuration can be completed. This can either be done by placing the server in downtime in Nagios or by adjusting parameter values in the `_dbaid..config_database` table.
 
-
 # Deploy Config Genie
+1. Copy "dbaid.configg.exe" to the location set in your _dbaid deployment (default C:\Datacom\dbaid.configg.exe). You may need to grant the SQL Server Agent account modify rights to the folder.
+2. Enable and run the SQL Agent job called "_dbaid_config_genie" and confirm markdown file is created and job succeeds.
+3. Some clients may have a GitLab server configured to collect all Config-Genie output. If so, the SQL Agent job may be modified to send a copy of the output to that server. Add the following parameters to the job step:
+
+   -EmailSmtp "<secure mail relay>" -EmailTo "config-genie@monitor" -EmailFrom "DBAidconfig@customer.email.domain" -EmailSubject "SQL DBAid Config-Genie"
 
 # Deploy Collector
 ## Parameters
