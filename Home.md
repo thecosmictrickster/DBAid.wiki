@@ -21,6 +21,6 @@ Welcome to the DBAid wiki!
 * [Altering Default Parameters](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#altering-default-parameters)
 
 ## [Development Guidelines](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines)
-* [Windows Development Tools](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#windows-development-tools)
-* [General Tips](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#general-tips)
-* [Database Programming](https://github.com/thecosmictrickster/DBAid/wiki/Appendix#database-programming)
+* [Windows Development Tools](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#windows-development-tools)
+* [General Tips](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelinesx#general-tips)
+* [Database Conventions](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#database-conventions)
