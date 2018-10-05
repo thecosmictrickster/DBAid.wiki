@@ -1,6 +1,6 @@
 Welcome to the DBAid wiki!
 
-## [Copyright Notice](https://github.com/thecosmictrickster/DBAid/wiki/Copyright-Notice)
+## [Copyright Notice](./Copyright-Notice)
 
 ## [Development Guidelines](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines)
 * [Windows Development Tools](https://github.com/thecosmictrickster/DBAid/wiki/Development-Guidelines#windows-development-tools)
