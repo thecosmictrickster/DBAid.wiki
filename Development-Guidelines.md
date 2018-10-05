@@ -1,16 +1,10 @@
 [Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
 
-# Contents
-* [Windows Development Tools](#windows-development-tools)
-* [General Tips](#general-tips)
-* [Database Conventions](#database-conventions)
-
-
-## Windows Development Tools
+# Windows Development Tools
 * https://git-for-windows.github.io/
 * https://visualstudio.github.com/
 
-## General Tips
+# General Tips
 **Desired Code Attributes:**
 * Maintainability
 * Dependability
@@ -35,7 +29,7 @@ Unless an operator/installer has actively changed the configuration during insta
 * All database check configurations are to be stored in the solution database. Other configurations including RDBMS native configurations are to be ignored. This is to consolidate and simplify day-to-day management of configurations.   
 
 
-## Database Conventions
+# Database Conventions
 **Code Commenting**
 * Add code comments to describe business logic and reasoning to help future contributors. 
 * Use slash star to open comments, and star slash to close "/\* \*/". Avoid using double dash in-line comments "--".
