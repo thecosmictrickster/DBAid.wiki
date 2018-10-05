@@ -1,4 +1,4 @@
-[Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
+[Home](./Home)
 
 # Components
 
@@ -58,4 +58,4 @@ Charts are available for each counter:
 ## Deprecated Components
 The `deprecated` schema in the DBAid database contains objects for an older monitoring system, some components of which are used by the DBAid collector. Thresholds & exclusions are managed via the `deprecated.tbparameters` table.
 
-[Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
+[Home](./Home)

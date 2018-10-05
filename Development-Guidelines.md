@@ -1,4 +1,4 @@
-[Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
+[Home](./Home)
 
 # Windows Development Tools
 * https://git-for-windows.github.io/
@@ -108,4 +108,4 @@ END
 
 **Adding New Fact Procedures**
 
-[Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
+[Home](./Home)

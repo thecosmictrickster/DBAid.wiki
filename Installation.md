@@ -1,4 +1,4 @@
-[Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
+[Home](./Home)
 
 # Prerequisites
 * The DBAid collector and Config Genie applications require a minimum of .NET 2.0. 
@@ -15,7 +15,7 @@ The following parameters will need to be set.
 Set this to the Windows domain or workgroup the SQL Server resides in. 
 
 `:setvar CollectorServiceAccount "NT AUTHORITY\SYSTEM"`
-The Windows account for use by the DBAid Collector application, recommended to be a domain account, preferably different from the CheckServiceAccount. Required to be a domain account if using [centralised collector](https://github.com/thecosmictrickster/DBAid/wiki/Architecture#centralised) (i.e. running from a management server that connects to all managed SQL Servers).
+The Windows account for use by the DBAid Collector application, recommended to be a domain account, preferably different from the CheckServiceAccount. Required to be a domain account if using [centralised collector](./Architecture#centralised) (i.e. running from a management server that connects to all managed SQL Servers).
 
 `:setvar CheckServiceAccount "NT AUTHORITY\SYSTEM"`
 Windows account for the Check_MK plugin, recommended to be a domain account, preferably different from the CollectorServiceAccount. This would have to be configured correctly so Windows monitoring is not affected. At time of writing, it is easier to leave it as "NT AUTHORITY\SYSTEM". If you do use a service account, it needs to be in the "Performance Monitor Users" local Windows group at a minimum.
@@ -66,4 +66,4 @@ If using Nagios solution for monitoring, and maintenance or full backups have no
 # Deploy Collector
 ## Parameters
 
-[Home](https://github.com/thecosmictrickster/DBAid/wiki/Home)
+[Home](./Home)
