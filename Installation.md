@@ -3,7 +3,83 @@
 # Prerequisites
 * The DBAid collector and Config Genie applications require a minimum of .NET 2.0. 
 * The DBAid database has been tested with SQL Server 2008 SP2+, 2008 R2, 2012, 2014, 2016.
-* Ability to deploy and generate Public/Private keys using "generate_rsa_key()" Project "server.dbaid.keygen"
+* Ability to deploy and generate Public/Private keys using the `generate_rsa_key()` function.
+
+# Generate Key Pair
+You will need a SQL Server to generate the private/public key pair used for encrypting DBAid collector files. This would usually be the centralised repository for files sent by the DBAid collector, optionally to be loaded into a database for reporting purposes. Even if the files aren't loaded into a database, you will need a database to store the key pairs for the DBAid extractor to access in order to decrypt the files sent by DBAid collector.
+
+Ensure the SQL Server service account can access the `DBAId-build_6.1.0\Server\dbaid.keygen.dll` file. 
+
+Create a database and table therein to store the key pairs. You can use one key pair for all servers or generate a key pair for each server. You will also need a procedure for the DBAid extractor program to retrieve the private key needed to decrypt files sent through.
+
+```
+USE [master];
+GO
+
+CREATE DATABASE [Collector];
+GO
+
+USE [Collector];
+GO
+
+SET ANSI_NULLS ON;
+GO
+SET QUOTED_IDENTIFIER ON;
+GO
+
+CREATE TABLE [dbo].[Keys]
+(
+	[ServerID] int IDENTITY(1,1) NOT NULL,
+	[ServerName] varchar(128) NULL, /* For named instances, use format ServerName\Instance or ServerName#Instance */
+	[private_key] nvarchar(4000) NULL,
+	[public_key] nvarchar(4000) NULL,
+  CONSTRAINT [PK_Keys] PRIMARY KEY CLUSTERED ([ServerID] ASC)
+  WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+) ON [PRIMARY];
+GO
+
+ALTER TABLE [dbo].[Keys] WITH NOCHECK ADD CONSTRAINT [CK_RSA_Key] CHECK (([public_key] <> [private_key]));
+GO
+
+ALTER TABLE [dbo].[Keys] CHECK CONSTRAINT [CK_RSA_Key];
+GO
+
+USE [Collector];
+GO
+
+SET ANSI_NULLS ON;
+GO
+
+SET QUOTED_IDENTIFIER ON;
+GO
+
+CREATE PROCEDURE [dbo].[usp_crypto_privatekey]
+  @server_name NVARCHAR(128)
+AS
+BEGIN
+  SET NOCOUNT ON;
+  SELECT [private_key] 
+  FROM [dbo].[Keys]
+  WHERE REPLACE(REPLACE([ServerName], '\', '@'), '#', '@') = REPLACE(REPLACE(@server_name, '\', '@'), '#', '@');
+END
+GO
+```
+
+Connect to the SQL Server instance and open the `create_rsa_function.sql` script. Change the database names used as required. You will also need to set the path for the `dbaid.keygen.dll` file (NB - remove the "server." from the file name)
+
+In order to create a key pair, you may need to temporarily enable CLR functions:
+
+```
+EXEC sp_configure 'clr_enabled', 1;
+RECONFIGURE;
+GO
+SELECT * FROM generate_rsa_key();
+GO
+EXEC sp_configure 'clr_enabled', 0;
+RECONFIGURE;
+```
+
+This will generate a private & public key pair. Store these in the table created above. You will need the public key value for the DBAid installation on one or more client servers (depending if you are reusing the key).
 
 # Deploy DBAid Database
 After downloading the latest release, open the `dbaid_release_Create.sql` file in SSMS and connect to the target server. Set the query window to SQLCMD mode.
@@ -15,16 +91,16 @@ The following parameters will need to be set.
 Set this to the Windows domain or workgroup the SQL Server resides in. 
 
 `:setvar CollectorServiceAccount "NT AUTHORITY\SYSTEM"`
-The Windows account for use by the DBAid Collector application, recommended to be a domain account, preferably different from the CheckServiceAccount. Required to be a domain account if using [centralised collector](./Architecture#centralised) (i.e. running from a management server that connects to all managed SQL Servers).
+The Windows account for use by the DBAid Collector application, recommended to be a domain account, preferably different from the CheckServiceAccount. Required to be a domain account if using a [centralised collector](./Architecture#centralised) (i.e. running from a management server that connects to all managed SQL Servers) or running on a machine that has multiple SQL Server instances installed (assuming all are to have collector gathering information for them).
 
 `:setvar CheckServiceAccount "NT AUTHORITY\SYSTEM"`
-Windows account for the Check_MK plugin, recommended to be a domain account, preferably different from the CollectorServiceAccount. This would have to be configured correctly so Windows monitoring is not affected. At time of writing, it is easier to leave it as "NT AUTHORITY\SYSTEM". If you do use a service account, it needs to be in the "Performance Monitor Users" local Windows group at a minimum.
+The Windows account for the Check_MK plugin, recommended to be a domain account, preferably different from the CollectorServiceAccount. If Check_MK is already installed, use the service account for the Check_MK_Agent service. If you change the service account for the Check_MK_Agent service, it will have to be configured correctly so Windows monitoring is not affected. The service is often configured to use "NT AUTHORITY\SYSTEM" and is usually easier to leave it as such. If you do use a service account, it needs to be in the "Performance Monitor Users" local Windows group at a minimum.
 
 `:setvar PublicKey "Generate public key using CLR project dbaid.keygen"`
 This key is used by the DBAid collector application to encrypt the generated files. 
 
 `:setvar ServiceLoadExe "C:\Datacom\dbaid.configg.exe"`
-The location for the Config-Genie application (dbaid.configg.exe). This path is added to a SQL job "_dbaid_config_genie" which can be modified later if required. The default path is C:\Datacom\dbaid.configg.exe.
+The location for the Config-Genie application (`dbaid.configg.exe`). This path is added to a SQL job `_dbaid_config_genie` which can be modified later if required. The default path is `C:\Datacom\dbaid.configg.exe`.
 
 `:setvar Version "XXXXX"`
 The version of DBAid being deployed. This variable should *not* be updated. It is logged to the database extended properties and the version table.
@@ -57,13 +133,81 @@ If the script has completed successfully there will be new jobs created and disa
 If using Nagios solution for monitoring, and maintenance or full backups have not been done on any other databases, it may pay to disable monitoring of them until configuration can be completed. This can either be done by placing the server in downtime in Nagios or by adjusting parameter values in the `_dbaid..config_database` table.
 
 # Deploy Config Genie
-1. Copy "dbaid.configg.exe" to the location set in your _dbaid deployment (default C:\Datacom\dbaid.configg.exe). You may need to grant the SQL Server Agent account modify rights to the folder.
-2. Enable and run the SQL Agent job called "_dbaid_config_genie" and confirm markdown file is created and job succeeds.
+1. Copy `dbaid.configg.exe` to the location set in your _dbaid deployment (default `C:\Datacom\dbaid.configg.exe`). You may need to grant the SQL Server Agent account modify rights to the folder.
+2. Enable and run the SQL Agent job called `_dbaid_config_genie` and confirm markdown file is created and job succeeds.
 3. Some clients may have a GitLab server configured to collect all Config-Genie output. If so, the SQL Agent job may be modified to send a copy of the output to that server. Add the following parameters to the job step:
 
-   -EmailSmtp "<secure mail relay>" -EmailTo "config-genie@monitor" -EmailFrom "DBAidconfig@customer.email.domain" -EmailSubject "SQL DBAid Config-Genie"
+   -EmailSmtp "[secure mail relay]" -EmailTo "config-genie@monitor" -EmailFrom "DBAidconfig@customer.email.domain" -EmailSubject "SQL DBAid Config-Genie"
 
 # Deploy Collector
+Collector can be run on each server or from a centralised [management] server. The latter is preferred as it is easier to manage, especially where servers with multiple SQL instances and/or clusters are concerned.
+NB – the configuration file used by Collector is version-specific. You may not be able to use a configuration file from one version of the .exe with a different version of the .exe. Watch out when upgrading!
+
+
 ## Parameters
+The following parameters are held in the `dbaid.collector.config` file. This file needs to be in the same folder as `dbaid.collector.exe` (default `C:\DBAid`).
+
+`<add key="WorkingDirectory" value="C:\DBAid\DBAid-Collection" />` This is the [default] folder used for creating files from collected/extracted data. If DBAid collector is not stored in the default `C:\DBAid` folder, update this value accordingly.
+
+`<add key="ProcessedFileRetentionDays" value="5"/>` The number of days to retain "processed" files (i.e. generated files that have been emailed). If using a [centralised server](./Architecture#centralised), ensure there is enough disk space to cater for the number of servers to be managed.
+
+`<add key="EmailSmtp" value="smtp.domain.co.nz" />` This value should be set to the server used to send email.
+
+`<add key="EmailTo" value="email.address@domain.co.nz" />` The email address to send DBAid collector files to.
+
+`<add key="EmailAttachmentByteLimit" value="10000000" />` The maximum combined size of attachments allowed. This should be the same or less than what is allowed by the mail server.
+
+`<add key="EmailAttachmentCountLimit" value="15" />` If using a [centralised server](./Architecture#centralised), this value may need to be increased.
+
+## Centralised Deployment
+These steps cover deploying Collector to a central server. To deploy on each server, see [Distributed Deployment](#distributed_deployment) section below.
+
+1. Create a dedicated AD account for the Collector application to use to connect to managed SQL Servers. This account is created and granted rights on each SQL Server as part of the _dbaid database deployment.
+2. Ensure the centralised server can connect to all SQL Servers to be managed on the TCP port the SQL Server is listening on.
+3. First time installation only: copy “dbaid.collector.exe” and “dbaid.collector.exe.config” to their own folder (default `C:\DBAid`).
+4. First time installation only: create subdirectory "DBAid-Collection" in the same folder. This should be the same as what is specified in the `dbaid.collector.exe.config` file.
+5. First time installation only: ensure AD account used by the Collector application has modify rights to the folders created above.
+6. Edit the `dbaid.collector.exe.config` file. For each SQL Server instance to be managed, add a connection string. If SQL Browser is not running, you may have to use the port option if SQL Server is not listening on the default port. Example:
+```
+   <connectionStrings>
+     <clear />
+     <add name="Hostname1@instance" connectionString="Server=Hostname1\Instance;Database=_dbaid;Trusted_Connection=True;Application Name=DBAid Collector;" />
+     <add name="Hostname1" connectionString="Server=Hostname1;Database=_dbaid;Trusted_Connection=True;Application Name=DBAid Collector;" />
+     <add name="Hostname2" connectionString="Server=Hostname2,49999;Database=_dbaid;Trusted_Connection=True;Application Name=DBAid Collector;" />
+   </connectionStrings>
+```
+7. Edit the `dbaid.collector.exe.config` file. Set the EmailFrom address to the name of the management server the configuration will be coming from. I.e. servername@client.domain.
+```
+    <add key="EmailFrom" value="email.address@domain.co.nz" />
+```
+8. Create a task in Windows Task Scheduler to run the `dbaid.collector.exe` application. 
+    * Schedule for sometime between 6-7am.
+    * Configure the task to run under the AD account created for the DBAid collector application to use.
+9. Run the scheduled task and confirm that email arrives in the designated mailbox. NB – if adding a new server to a large list, it may pay to wait until the regular scheduled run.
+
+## Distributed Deployment
+These steps cover deploying DBAid collector to each SQL Server to be managed. To use a management server, see [Centralised Deployment](#centralised_deployment) section above.
+
+1. Optionally create a dedicated AD account for DBAid collector to use to connect to managed SQL Servers. This account is created and granted rights on each SQL Server as part of the _dbaid database deployment.
+2. Copy `dbaid.collector.exe` and `dbaid.collector.exe.config` to their own folder (default `C:\DBAid`).
+3. Create subdirectory `DBAid-Collection` in the same folder.
+4. Ensure account used by the Collector application (SQL Server Agent if running as SQL Server Agent job) has modify rights to the folders created above.
+5. Edit the “dbaid.collector.exe.config” file. For each SQL Server instance to be managed, add a connection string. For example:
+```
+    <connectionStrings>
+      <clear />
+      <add name="Hostname@instance" connectionString="Server=Hostname\Instance;Database=_dbaid;Trusted_Connection=True;Application Name=DBAid Collector;" />
+      <add name="Hostname" connectionString="Server=Hostname;Database=_dbaid;Trusted_Connection=True;Application Name=DBAid Collector;" />
+    </connectionStrings>
+```
+6. Edit the `dbaid.collector.exe.config` file. Set the EmailFrom address to the name of the server the configuration will be coming from. Usually servername@client.domain.
+```
+    <add key="EmailFrom" value="email.address@domain.co.nz" />
+```
+7. Create a scheduled task to run the `dbaid.collector.exe` application. This could be a SQL Server Agent job (suitable for a single-instance server) or a Windows Task Scheduler task (better if there are multiple instances – also easily allows use of a dedicated service account so SQL Agent service account on one instance doesn’t require rights on other SQL Server instances).
+      * Schedule for sometime between 6-7am.
+      * If using Windows Task Scheduler, configure the task to run as the AD account created for the DBAid collector application.
+8. Run the scheduled task and confirm that email arrives in the designated mailbox. 
+
 
 [Home](./Home)
