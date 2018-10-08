@@ -5,12 +5,16 @@
 * The DBAid database has been tested with SQL Server 2008 SP2+, 2008 R2, 2012, 2014, 2016.
 * Ability to deploy and generate Public/Private keys using the `generate_rsa_key()` function.
 
-# Generate Key Pair
+## Generate Key Pair
 You will need a SQL Server to generate the private/public key pair used for encrypting DBAid collector files. This would usually be the centralised repository for files sent by the DBAid collector, optionally to be loaded into a database for reporting purposes. Even if the files aren't loaded into a database, you will need a database to store the key pairs for the DBAid extractor to access in order to decrypt the files sent by DBAid collector.
 
 Ensure the SQL Server service account can access the `DBAId-build_6.1.0\Server\dbaid.keygen.dll` file. 
 
-Create a database and table therein to store the key pairs. You can use one key pair for all servers or generate a key pair for each server. You will also need a procedure for the DBAid extractor program to retrieve the private key needed to decrypt files sent through.
+Create a database and table therein to store the key pairs. You will also need a procedure for the DBAid extractor program to retrieve the private key needed to decrypt files sent through.
+
+The example below creates a database called Collector and has a table to hold client information and a table to hold server information. Keys are stored in the client table. Each client can have multiple servers associated with them,
+
+
 
 ```
 USE [master];
@@ -27,22 +31,51 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-CREATE TABLE [dbo].[Keys]
+CREATE TABLE [dbo].[Client]
 (
-	[ServerID] int IDENTITY(1,1) NOT NULL,
-	[ServerName] varchar(128) NULL, /* For named instances, use format ServerName\Instance or ServerName#Instance */
-	[private_key] nvarchar(4000) NULL,
-	[public_key] nvarchar(4000) NULL,
-  CONSTRAINT [PK_Keys] PRIMARY KEY CLUSTERED ([ServerID] ASC)
-  WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
+  [Client_ID] [int] IDENTITY(1,1) NOT NULL,
+  [ClientName] [varchar](128) NULL,
+  [Domain] [varchar](128) NULL,
+  [Checker] [varchar](50) NULL,
+  [Support] [bit] NULL,
+  [PrimaryDBA] [varchar](50) NULL,
+  [private_key] [nvarchar](4000) NULL,
+  [public_key] [nvarchar](4000) NULL,
+  CONSTRAINT [PK_Client] PRIMARY KEY CLUSTERED ([Client_ID] ASC) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON) ON [PRIMARY]
 ) ON [PRIMARY];
 GO
 
-ALTER TABLE [dbo].[Keys] WITH NOCHECK ADD CONSTRAINT [CK_RSA_Key] CHECK (([public_key] <> [private_key]));
+ALTER TABLE [dbo].[Client]  WITH NOCHECK ADD  CONSTRAINT [CK_RSA_Key] CHECK  (([public_key]<>[private_key]));
 GO
 
-ALTER TABLE [dbo].[Keys] CHECK CONSTRAINT [CK_RSA_Key];
+ALTER TABLE [dbo].[Client] CHECK CONSTRAINT [CK_RSA_Key];
 GO
+
+CREATE TABLE [dbo].[Server]
+(
+  [Server_ID] [int] IDENTITY(1,1) NOT NULL,
+  [ServerName] [nvarchar](100) NULL,
+  [Client_ID] [int] NULL,
+  [decommission_date] [date] NULL,
+  [Location] [nvarchar](50) NULL,
+  [Comments] [nvarchar](512) NULL,
+  [AsBuildAuditDate] [date] NOT NULL,
+  [SPStatusComments] [nvarchar](512) NULL,
+  [SPExemptionReason] [bit] NULL,
+  [guid] [uniqueidentifier] NULL,
+  CONSTRAINT [PK_Server_ID] PRIMARY KEY CLUSTERED ([Server_ID] ASC) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = OFF, FILLFACTOR = 80) ON [PRIMARY]
+) ON [PRIMARY];
+GO
+
+ALTER TABLE [dbo].[Server] ADD  CONSTRAINT [DF_Server_AsBuildAuditDate]  DEFAULT ('1900-01-01') FOR [AsBuildAuditDate];
+GO
+
+ALTER TABLE [dbo].[Server]  WITH NOCHECK ADD  CONSTRAINT [FK_Server_Client_ID] FOREIGN KEY([Client_ID]) REFERENCES [dbo].[Client] ([Client_ID]);
+GO
+
+ALTER TABLE [dbo].[Server] CHECK CONSTRAINT [FK_Server_Client_ID];
+GO
+
 
 USE [Collector];
 GO
@@ -162,11 +195,11 @@ The following parameters are held in the `dbaid.collector.config` file. This fil
 ## Centralised Deployment
 These steps cover deploying Collector to a central server. To deploy on each server, see [Distributed Deployment](#distributed_deployment) section below.
 
-1. Create a dedicated AD account for the Collector application to use to connect to managed SQL Servers. This account is created and granted rights on each SQL Server as part of the _dbaid database deployment.
+1. Create a dedicated AD account for the Collector application to use to connect to managed SQL Servers. This account is given a SQL login and granted rights on each SQL Server instance as part of the _dbaid database deployment.
 2. Ensure the centralised server can connect to all SQL Servers to be managed on the TCP port the SQL Server is listening on.
-3. First time installation only: copy “dbaid.collector.exe” and “dbaid.collector.exe.config” to their own folder (default `C:\DBAid`).
+3. First time installation only: copy `dbaid.collector.exe` and `dbaid.collector.exe.config` to their own folder (default `C:\DBAid`).
 4. First time installation only: create subdirectory "DBAid-Collection" in the same folder. This should be the same as what is specified in the `dbaid.collector.exe.config` file.
-5. First time installation only: ensure AD account used by the Collector application has modify rights to the folders created above.
+5. First time installation only: ensure AD account used by the collector application has modify rights to the folders created above.
 6. Edit the `dbaid.collector.exe.config` file. For each SQL Server instance to be managed, add a connection string. If SQL Browser is not running, you may have to use the port option if SQL Server is not listening on the default port. Example:
 ```
    <connectionStrings>
@@ -183,12 +216,12 @@ These steps cover deploying Collector to a central server. To deploy on each ser
 8. Create a task in Windows Task Scheduler to run the `dbaid.collector.exe` application. 
     * Schedule for sometime between 6-7am.
     * Configure the task to run under the AD account created for the DBAid collector application to use.
-9. Run the scheduled task and confirm that email arrives in the designated mailbox. NB – if adding a new server to a large list, it may pay to wait until the regular scheduled run.
+9. Run the scheduled task and confirm that email arrives in the designated mailbox. NB – if adding a new server to a large list, it may pay to wait until the regular scheduled run or back up the existing config file and create a temporary one containing just the new server(s) for testing purposes.
 
 ## Distributed Deployment
 These steps cover deploying DBAid collector to each SQL Server to be managed. To use a management server, see [Centralised Deployment](#centralised_deployment) section above.
 
-1. Optionally create a dedicated AD account for DBAid collector to use to connect to managed SQL Servers. This account is created and granted rights on each SQL Server as part of the _dbaid database deployment.
+1. Optionally create a dedicated AD account for DBAid collector to use to connect to managed SQL Servers. This account is given a SQL login and granted rights on each SQL Server instance as part of the _dbaid database deployment.
 2. Copy `dbaid.collector.exe` and `dbaid.collector.exe.config` to their own folder (default `C:\DBAid`).
 3. Create subdirectory `DBAid-Collection` in the same folder.
 4. Ensure account used by the Collector application (SQL Server Agent if running as SQL Server Agent job) has modify rights to the folders created above.
@@ -208,6 +241,66 @@ These steps cover deploying DBAid collector to each SQL Server to be managed. To
       * Schedule for sometime between 6-7am.
       * If using Windows Task Scheduler, configure the task to run as the AD account created for the DBAid collector application.
 8. Run the scheduled task and confirm that email arrives in the designated mailbox. 
+
+# Deploy Check_MK
+It is expected that the base Check_MK service has been installed. This consists of application files in the `C:\Program Files (x86)\check_mk` folder and a Windows service `Check_MK_Agent`.
+It is recommended to have the server in downtime in Nagios to prevent unwanted alerts/tickets being generated while configuring monitoring.
+It is assumed that the Check_MK agent installed is 1.2.6p 15 or higher.
+
+## Install Check_MK Plugin
+1. Edit the `dbaid.checkmk.exe.config` file. For each SQL Server instance to be monitored, add a connection string. For a default instance, the name is MSSQLSERVER. For a named instance, use the instance name. You may also need to specify a port number if the SQL Browser service is not running.
+```
+  <connectionStrings>
+    <clear />
+    <add name="MSSQLSERVER" connectionString="Server=Hostname;Database=_dbaid;Trusted_Connection=True;Application Name=Check_MK;" />
+    <add name="INST1" connectionString="Server=Hostname\INST1;Database=_dbaid;Trusted_Connection=True;Application Name=Check_MK;" />
+    <add name="INST2" connectionString="Server=Hostname\INST2,49999;Database=_dbaid;Trusted_Connection=True;Application Name=Check_MK;" />
+  </connectionStrings>
+```
+2. Copy `dbaid.checkmk.exe` and `dbaid.checkmk.exe.config` to the `C:\Program Files (x86)\check_mk\local` folder.
+3. Restart the Check_MK_Agent service (optional - should not be required).
+
+## Update Nagios Configuration
+Depending on your rights in Nagios, it is possible to refresh the server configuration yourself to activate the mssql_* objects (). Use the steps below. 
+
+NB – some screens may not be exactly the same but should be similar enough.
+
+Failing that, ask your friendly Nagios administration team to do it for you.
+
+Assuming you are using Thruk and WATO:
+
+1. From the Thruk site for the client, open Configurator (link usually top left of page).
+
+   [[/images/checkmk-config-01.png|Thruk Menu]]
+
+2. Click on Hosts.
+
+   [[/images/checkmk-config-02.png|WATO Menu]]
+
+3. Find the folder the host is in or use the search function.
+
+   [[/images/checkmk-config-03.png|WATO Hosts]]
+
+4. Once you've found the host, click on the edit button.
+
+   [[/images/checkmk-config-04.png|WATO Host Edit]]
+
+5. You will see (possibly among other things) a list of mssql_* services listed as "Available (missing)". This means Nagios has detected services to be monitored (because we added the Check_MK plugin) but they still need to be activated for alerting etc. to start. Click on the "Activate missing" button. NB - you may want to resolve any issues detected before activating, to prevent alerts being generated.
+
+   [[/images/checkmk-config-05.png|WATO Host Activate Missing]]
+ 
+6. The changes will then need to be committed. Click on the orange "x Changes" button.
+
+   [[/images/checkmk-config-06.png|WATO Host Pending Changes]]
+
+7. Click on the `Activate Changes!` button. This will commit the changes to Nagios configuration and monitoring (including alerting!) of SQL Server objects will begin.
+   NB – if there are other changes pending from other people, you may not be able to activate your changes; it depends if you have permissions to activate other peoples changes (and vice versa for other people – they may not be able to activate your changes). If you have issues, contact your Nagios administration team.
+
+   [[/images/checkmk-config-07.png|WATO Host Activate Changes]]
+
+8. Once the changes are activated, you should see the mssql_* objects in Thruk.
+
+   [[/images/checkmk-config-08.png|Thruk New Objects]]
 
 
 [Home](./Home)
