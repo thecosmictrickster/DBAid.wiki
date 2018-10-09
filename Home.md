@@ -20,6 +20,7 @@ Welcome to the DBAid wiki!
 * [Deploy DBAid Database](./Installation#deploy-dbaid-database)
 * [Deploy Config Genie](./Installation#deploy-config-genie)
 * [Deploy Collector](./Installation#deploy-collector)
+* [Deploy Check_MK](./Installation#deploy-check_mk)
 
 ## [Appendix](./Appendix)
 * [Testing Check_MK](./Appendix#testing-check_mk)
