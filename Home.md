@@ -17,6 +17,7 @@ Welcome to the DBAid wiki!
 
 ## [Installation](./Installation)
 * [Prerequisites](./Installation#prerequisites)
+* [Generate Key Pair](./Installation#generate-key-pair)
 * [Deploy DBAid Database](./Installation#deploy-dbaid-database)
 * [Deploy Config Genie](./Installation#deploy-config-genie)
 * [Deploy Collector](./Installation#deploy-collector)
@@ -25,4 +26,6 @@ Welcome to the DBAid wiki!
 ## [Appendix](./Appendix)
 * [Testing Check_MK](./Appendix#testing-check_mk)
 * [Altering Default Parameters](./Appendix#altering-default-parameters)
+* [DBAid Version Information](./Appendix#dbaid-version-information)
+* [Ad Hoc Backups](./Appendix#ad-hoc-backups)
 

@@ -3,9 +3,11 @@
 # Prerequisites
 * The DBAid collector and Config Genie applications require a minimum of .NET 2.0. 
 * The DBAid database has been tested with SQL Server 2008 SP2+, 2008 R2, 2012, 2014, 2016.
-* Ability to deploy and generate Public/Private keys using the `generate_rsa_key()` function.
+* Monitored servers require access to an SMTP server if DBAid collector is configured to email generated files.
+* A [central] database to store public/private key pairs for DBAid collector.
+* Ability to generate and store public/private keys using the `generate_rsa_key()` function.
 
-## Generate Key Pair
+# Generate Key Pair
 You will need a SQL Server to generate the private/public key pair used for encrypting DBAid collector files. This would usually be the centralised repository for files sent by the DBAid collector, optionally to be loaded into a database for reporting purposes. Even if the files aren't loaded into a database, you will need a database to store the key pairs for the DBAid extractor to access in order to decrypt the files sent by DBAid collector.
 
 Ensure the SQL Server service account can access the `DBAId-build_6.1.0\Server\dbaid.keygen.dll` file. 
@@ -13,8 +15,6 @@ Ensure the SQL Server service account can access the `DBAId-build_6.1.0\Server\d
 Create a database and table therein to store the key pairs. You will also need a procedure for the DBAid extractor program to retrieve the private key needed to decrypt files sent through.
 
 The example below creates a database called Collector and has a table to hold client information and a table to hold server information. Keys are stored in the client table. Each client can have multiple servers associated with them,
-
-
 
 ```
 USE [master];
@@ -178,19 +178,27 @@ NB – the configuration file used by Collector is version-specific. You may not
 
 
 ## Parameters
-The following parameters are held in the `dbaid.collector.config` file. This file needs to be in the same folder as `dbaid.collector.exe` (default `C:\DBAid`).
+The following parameters are held in the `dbaid.collector.config` file (among others - these are of particular note). This file needs to be in the same folder as `dbaid.collector.exe` (default `C:\DBAid`).
 
 `<add key="WorkingDirectory" value="C:\DBAid\DBAid-Collection" />` This is the [default] folder used for creating files from collected/extracted data. If DBAid collector is not stored in the default `C:\DBAid` folder, update this value accordingly.
 
 `<add key="ProcessedFileRetentionDays" value="5"/>` The number of days to retain "processed" files (i.e. generated files that have been emailed). If using a [centralised server](./Architecture#centralised), ensure there is enough disk space to cater for the number of servers to be managed.
 
+`<add key="EmailEnable" value="true" />` Set this value to "false" if you want DBAid collector to generate files but not email them anywhere.
+
 `<add key="EmailSmtp" value="smtp.domain.co.nz" />` This value should be set to the server used to send email.
 
 `<add key="EmailTo" value="email.address@domain.co.nz" />` The email address to send DBAid collector files to.
 
+`<add key="EmailFrom" value="email.address@domain.co.nz" />` If spoofing address is disallowed, this will need to be the service account mailbox address.
+
 `<add key="EmailAttachmentByteLimit" value="10000000" />` The maximum combined size of attachments allowed. This should be the same or less than what is allowed by the mail server.
 
 `<add key="EmailAttachmentCountLimit" value="15" />` If using a [centralised server](./Architecture#centralised), this value may need to be increased.
+
+`<add key="EmailEnableSsl" value="false" />` If SSL is enabled then the address will need to match the certificate host name, or you can Ignore SSL failures.
+
+`<add key="EmailIgnoreSslError" value="false" />` Ignore any SSL errors encountered (if SSL is enabled).
 
 ## Centralised Deployment
 These steps cover deploying Collector to a central server. To deploy on each server, see [Distributed Deployment](#distributed_deployment) section below.
@@ -198,7 +206,7 @@ These steps cover deploying Collector to a central server. To deploy on each ser
 1. Create a dedicated AD account for the Collector application to use to connect to managed SQL Servers. This account is given a SQL login and granted rights on each SQL Server instance as part of the _dbaid database deployment.
 2. Ensure the centralised server can connect to all SQL Servers to be managed on the TCP port the SQL Server is listening on.
 3. First time installation only: copy `dbaid.collector.exe` and `dbaid.collector.exe.config` to their own folder (default `C:\DBAid`).
-4. First time installation only: create subdirectory "DBAid-Collection" in the same folder. This should be the same as what is specified in the `dbaid.collector.exe.config` file.
+4. First time installation only: create subdirectory `DBAid-Collection` in the same folder. This should be the same as what is specified in the `dbaid.collector.exe.config` file.
 5. First time installation only: ensure AD account used by the collector application has modify rights to the folders created above.
 6. Edit the `dbaid.collector.exe.config` file. For each SQL Server instance to be managed, add a connection string. If SQL Browser is not running, you may have to use the port option if SQL Server is not listening on the default port. Example:
 ```
@@ -246,9 +254,10 @@ These steps cover deploying DBAid collector to each SQL Server to be managed. To
 It is expected that the base Check_MK service has been installed. This consists of application files in the `C:\Program Files (x86)\check_mk` folder and a Windows service `Check_MK_Agent`.
 It is recommended to have the server in downtime in Nagios to prevent unwanted alerts/tickets being generated while configuring monitoring.
 It is assumed that the Check_MK agent installed is 1.2.6p 15 or higher.
+See also [Testing Check_MK](./Appendix#testing-check_mk)
 
 ## Install Check_MK Plugin
-1. Edit the `dbaid.checkmk.exe.config` file. For each SQL Server instance to be monitored, add a connection string. For a default instance, the name is MSSQLSERVER. For a named instance, use the instance name. You may also need to specify a port number if the SQL Browser service is not running.
+1. Edit the `dbaid.checkmk.exe.config` file. For each SQL Server instance to be monitored, add a connection string. For a default instance, the name is MSSQLSERVER. For a named instance, use the instance name. You may also need to specify a port number if the SQL Browser service is not running. For example:
 ```
   <connectionStrings>
     <clear />
