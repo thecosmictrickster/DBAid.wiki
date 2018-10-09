@@ -22,7 +22,39 @@ In this configuration, you run the DBAid collector application from a single mac
 [[/images/collector-centralised.png|Centralised Collector Diagram]]
 
 ## Config Genie
-The DBAid Config Genie application queries localhost wmi information and loads the data into the DBAid management database `[dbo].[service]` table. It also outputs a markdown config file into the directory Config Genie is called from. The executable takes command line arguments. e.g. `dbaid.configg.exe -server "localhost" -db "_dbaid"`. For more information about arguments, execute: `dbaid.configg.exe /?`
+The DBAid Config Genie application queries localhost wmi information and loads the data into the DBAid management database `[dbo].[service]` table. It also outputs a markdown config file into the directory Config Genie is called from. The executable takes command line arguments. e.g. `dbaid.configg.exe -server "localhost" -db "_dbaid"`. For more information about arguments, execute: `dbaid.configg.exe /?`. The list of valid swicthes is:
+
+```
+-server = "SQL Instance Name"
+-db = "_dbaid"
+-disablewmi = "false"
+-disablemd = "false"
+-logverbose = "false"
+-emailsmtp = "smtp server"
+-emailto= "recipient address"
+-emailfrom = "from address"
+-emailsubject = "subject details"
+-emailbytelimit = 10000000
+-emailattlimit = 15
+-emailssl = "false"
+-emailignoresslerror = "false"
+-emailanonymous = "true"
+```
+
+To generate files only:
+```
+"C:\Datacom\dbaid.configg.exe" -server "SQLInstance" -db "_dbaid"
+```
+
+To generate files and email them:
+```
+"C:\Datacom\dbaid.configg.exe" -server "MonitoredSQLInstance" -db "_dbaid" -EmailSmtp "mailhost.yourdomain.co.nz" -EmailTo "config@yourdomain.co.nz" -EmailFrom "monitoredserver@yourdomain.co.nz" -EmailSubject "SQL DBAid Config-Genie"
+```
+
+As a SQL Agent job step:
+```
+"C:\Datacom\dbaid.configg.exe" -server "$(ESCAPE_SQUOTE(SRVR))" -db "_dbaid" -EmailSmtp "mailhost.yourdomain.co.nz" -EmailTo "config@yourdomain.co.nz" -EmailFrom "monitoredserver@yourdomain.co.nz" -EmailSubject "SQL DBAid Config-Genie"
+```
 
 ## Check_MK
 This is a plugin designed to work with Mathias Kettner's [Check_MK](https://mathias-kettner.com/)
@@ -47,7 +79,7 @@ There is an entry in this table for each SQL Server Agent job. There is a thresh
 To skip a long-running job check, set the value to 0 (zero).
 
 #### `dbo.config_perfcounter`
-This table determines which performance monitor counters have data captured and passed to Nagios under the mssql_perfcounter_<SQL instance> monitor:
+This table determines which performance monitor counters have data captured and passed to Nagios under the mssql_perfcounter_[SQL instance] monitor:
 
 [[/images/checkmk-perfcounters-01.png|Check_MK Performance Counter List]]
 
@@ -55,7 +87,10 @@ Charts are available for each counter:
 
 [[/images/checkmk-perfcounters-02.png|Check_MK Performance Counter Chart]]
 
+## DBAid Extractor
+This is a [centralised] utility that decrypts the encrypted files created by the DBAid collector. It relies on having a SQL Server database containing private keys to the public keys used to encrypt the files.
+
 ## Deprecated Components
-The `deprecated` schema in the DBAid database contains objects for an older monitoring system, some components of which are used by the DBAid collector. Thresholds & exclusions are managed via the `deprecated.tbparameters` table.
+The `deprecated` schema in the DBAid database contains objects for an older monitoring system, some components of which are called by the DBAid collector. Thresholds & exclusions are managed via the `deprecated.tbparameters` table.
 
 [Home](./Home)
