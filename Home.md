@@ -13,6 +13,7 @@ Welcome to the DBAid wiki!
 * [Collector](./Architecture#collector)
 * [Config Genie](./Architecture#config-genie)
 * [Check_MK](./Architecture#check_mk)
+* [Extractor](./Architecture#extractor)
 * [Deprecated Components](./Architecture#deprecated-components)
 
 ## [Installation](./Installation)

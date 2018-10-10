@@ -87,7 +87,7 @@ Charts are available for each counter:
 
 [[/images/checkmk-perfcounters-02.png|Check_MK Performance Counter Chart]]
 
-## DBAid Extractor
+## Extractor
 This is a [centralised] utility that decrypts the encrypted files created by the DBAid collector. It relies on having a SQL Server database containing private keys to the public keys used to encrypt the files. 
 
 Three files are required for the extractor utility:
