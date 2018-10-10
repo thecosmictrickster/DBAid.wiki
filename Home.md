@@ -1,5 +1,3 @@
-Welcome Home!
-
 Welcome to the DBAid wiki!
 
 ## [Copyright Notice](./Copyright-Notice)
