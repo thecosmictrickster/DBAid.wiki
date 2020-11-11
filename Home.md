@@ -41,7 +41,7 @@ The basic architecture is the same for both older versions (6.3.0 and earlier) a
 * [Extractor](./DBAid-630#dbaid-6xx-extractor)
 * [Deprecated Components](./DBAid-630#dbaid-6xx-deprecated-components)
 
-[Installation](./DBAid-630#dbaid-6xx-installation)
+[Installation](./DBAid-6.3.0#dbaid-6xx-installation)
 * [Prerequisites](./DBAid-630#dbaid-6xx-prerequisites)
 * [Generate Key Pair](./DBAid-630#dbaid-6xx-generate-key-pair)
 * [Deploy DBAid Database](./DBAid-630#dbaid-6xx-deploy-dbaid-database)
