@@ -30,7 +30,7 @@ Welcome to the DBAid wiki!
 * [DBAid Version Information](./Appendix#dbaid-version-information)
 * [Ad Hoc Backups](./Appendix#ad-hoc-backups)
 
-## [DBAid 6.3.0 Documentation](./DBAid-630)
+## [DBAid 6.3.0 Documentation](./DBAid-6.3.0)
 The basic architecture is the same for both older versions (6.3.0 and earlier) and current version but deployment is a little different.
 
 [Components:](./DBAid-630#dbaid-6xx-components)
