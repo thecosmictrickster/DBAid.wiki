@@ -30,3 +30,21 @@ Welcome to the DBAid wiki!
 * [DBAid Version Information](./Appendix#dbaid-version-information)
 * [Ad Hoc Backups](./Appendix#ad-hoc-backups)
 
+## [DBAid 6.3.0 Documentation](./DBAid_630)
+The basic architecture is the same for both older versions (6.3.0 and earlier) and current version but deployment is a little different.
+
+[Components:](./DBAid-630#dbaid-6xx-components)
+* [Database](./DBAid-630#dbaid-6xx-database)
+* [Collector](./DBAid-630#dbaid-6xx-collector)
+* [Config Genie](./DBAid-630#dbaid-6xx-config-genie)
+* [Checkmk](./DBAid-630#dbaid-6xx-checkmk)
+* [Extractor](./DBAid-630#dbaid-6xx-extractor)
+* [Deprecated Components](./DBAid-630#dbaid-6xx-deprecated-components)
+
+[Installation](./DBAid-630#dbaid-6xx-installation)
+* [Prerequisites](./DBAid-630#dbaid-6xx-prerequisites)
+* [Generate Key Pair](./DBAid-630#dbaid-6xx-generate-key-pair)
+* [Deploy DBAid Database](./DBAid-630#dbaid-6xx-deploy-dbaid-database)
+* [Deploy Config Genie](./DBAid-630#dbaid-6xx-deploy-config-genie)
+* [Deploy Collector](./DBAid-630#dbaid-6xx-deploy-collector)
+* [Deploy Check_MK](./DBAid-630#dbaid-6xx-deploy-check_mk)
