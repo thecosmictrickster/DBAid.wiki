@@ -11,9 +11,17 @@ The `_dbaid` DBAid management database contains:
 * Tables containing configuration and override data (e.g. monitoring warning/critical thresholds).
 
 ## Checkmk
-This is a PowerShell script designed to work as a plugin to Mathias Kettner's [Checkmk](https://mathias-kettner.com/)
+This is a PowerShell script designed to work as a plugin to Mathias Kettner's [Checkmk.](https://mathias-kettner.com/)
 
-The Checkmk PowerShell script `dbaid-checkmk.ps1` connects to the local DBAid management database and returns check information by executing stored procedures in the `checkmk` schema.  
+On each monitored machine, a Checkmk agent is installed. Every minute (default, can be customised) a Nagios monitoring server or Nagios proxy server connects to the Checkmk agent on TCP 6556 (default) and runs the default Checkmk checks plus any plugins found. 
+
+[[/images/checkmk-with-nagios.png|Checkmk On Site]]
+
+[[/images/checkmk-with-nagios-proxy.png|Checkmk External Site]]
+
+For further information regarding configuration of [Nagios](https://www.nagios.org/) or [Checkmk.](https://mathias-kettner.com/), see their respective documentation.
+
+The Checkmk PowerShell script `dbaid-checkmk.ps1` connects to the local DBAid management database and returns check information by executing stored procedures in the `checkmk` schema.
 
 ### Parameters for Monitoring
 The Checkmk plugin gets its monitoring parameters from tables in the `checkmk` schema in the local DBAid management database. Column constraints provide default values.
