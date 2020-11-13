@@ -1,5 +1,8 @@
 Welcome to the DBAid wiki!
 
+# Overview
+DBAid is a collection of scripts/utilities to assist with monitoring and managing Microsoft SQL Server. Components of DBAid require a [Nagios](https://www.nagios.org/) + [Checkmk](https://mathias-kettner.com/) infrastructure to be installed & configured.
+
 # [Copyright Notice](./Copyright-Notice)
 
 # [Development Guidelines](./Development-Guidelines)

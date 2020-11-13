@@ -19,7 +19,7 @@ On each monitored machine, a Checkmk agent is installed. Every minute (default, 
 
 [[/images/checkmk-with-nagios-proxy.png|Checkmk External Site]]
 
-For further information regarding configuration of [Nagios](https://www.nagios.org/) or [Checkmk.](https://mathias-kettner.com/), see their respective documentation.
+For further information regarding configuration of [Nagios](https://www.nagios.org/) or [Checkmk](https://mathias-kettner.com/), see their respective documentation.
 
 The Checkmk PowerShell script `dbaid-checkmk.ps1` connects to the local DBAid management database and returns check information by executing stored procedures in the `checkmk` schema.
 
