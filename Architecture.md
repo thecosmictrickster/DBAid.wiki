@@ -10,7 +10,7 @@ The `_dbaid` DBAid management database contains:
 * Utility procedures (e.g. sp_whoisactive).
 * Tables containing configuration and override data (e.g. monitoring warning/critical thresholds).
 
-## Checkmk
+## Checkmk Plugin
 This is a PowerShell script designed to work as a plugin to Mathias Kettner's [Checkmk.](https://mathias-kettner.com/)
 
 On each monitored machine, a Checkmk agent is installed. Every minute (default, can be customised) a Nagios monitoring server or Nagios proxy server connects to the Checkmk agent on TCP 6556 (default) and runs the default Checkmk checks plus any plugins found. 
@@ -64,24 +64,24 @@ This component is not required if you are only intending to monitor with Checkmk
 The DBAid collector is deployed to client environments in one of two ways (or a combination of both, depending on environment/networking):
 
 #### Distributed
-In this configuration, each SQL Server runs a copy of the DBAid collector PowerShell script. If the option to email is enabled, each instance of the collector will need to be able to connect to a [secure] mail relay server. The call to the PowerShell script will provide the host/instance names for one or more SQL Server instances running on the local machine.
+In this configuration, each SQL Server runs a copy of the DBAid collector PowerShell script. If the option to email is enabled, each instance of the collector will need to be able to connect to a [secure] mail relay server. If logging to a central datamart, each instance of the collector will need to be able to connect to the SQL Server instance hosting the datamart database. The call to the PowerShell script will provide the host/instance names for one or more SQL Server instances running on the local machine.
 
 [[/images/collector-distributed-email-10.png|Distributed Collector Diagram (Email)]]
 
 [[/images/collector-distributed-datamart-10.png|Distributed Collector Diagram (Datamart)]]
 
 #### Centralised
-In this configuration, you run the DBAid collector PowerShell script from a single machine that has access to all the SQL Server instances to be monitored (via whatever port SQL Server is listening on). If the option to email is enabled, this central machine will need to be able to connect to a [secure] mail relay server. The call to the PowerShell script will provide the host/instance names for the SQL Server instances running on remote machines.
+In this configuration, you run the DBAid collector PowerShell script from a single machine that has access to all the SQL Server instances to be monitored (via whatever port SQL Server is listening on). If the option to email is enabled, this central machine will need to be able to connect to a [secure] mail relay server. If logging to a central datamart, the server running the DBAid collector PowerShell script will need to be bale to connect to the SQL Server instance hosting the datamart database (or they could be on the same machine). The call to the PowerShell script will provide the host/instance names for the SQL Server instances running on remote machines.
 
 [[/images/collector-centralised-email-10.png|Centralised Collector Diagram (Email)]]
 
 [[/images/collector-centralised-datamart-10.png|Centralised Collector Diagram (Datamart)]]
 
 ## Config Genie
-A documentation tool. TBA - there is a replacement but a better open source option may be available to fork into this (or otherwise reference).
+A documentation tool. Some of this overlaps with DBAId Collector but Config Genie is intended to be much more in depth. There is a replacement but a better open source option may be available to fork into this (or otherwise reference).
 
 ## Extractor
-TBA - to be replaced by _dbaid_warehouse & related SQL Agent job/PowerShell commands. Work in progress. Processes files sent through by DBAid Collector (extracts from designated mailbox, decrypts, moves to subfolders for processing)
+Was used to decrypt XML mail attachments sent to a central server/mailbox by the old version of Collector. To be replaced by _dbaid_warehouse & related SQL Agent job/PowerShell commands. Work in progress. 
 
 
 [Home](./Home)

@@ -15,7 +15,7 @@ DBAid is a collection of scripts/utilities to assist with monitoring and managin
 * [Database](./Architecture#database)
 * [Collector](./Architecture#collector)
 * [Config Genie](./Architecture#config-genie)
-* [Checkmk](./Architecture#checkmk)
+* [Checkmk Plugin](./Architecture#checkmk-plugin)
 * [Extractor](./Architecture#extractor)
 
 # [Installation](./Installation)
